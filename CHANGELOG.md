@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.18.0](https://github.com/judoscale/judoscale-python/compare/v1.17.0...v1.18.0) (2026-12-01)
+
+
+### Features
+
+* allow RQ 3 ([#155](https://github.com/judoscale/judoscale-python/issues/155)) ([2ef9d09](https://github.com/judoscale/judoscale-python/commit/2ef9d0982d2c7f76a44a7f26149bf3d92f13bc1b))
+* ignore queue time for requests with large bodies ([#157](https://github.com/judoscale/judoscale-python/issues/157)) ([a00afd7](https://github.com/judoscale/judoscale-python/commit/a00afd7f1fc730796e80e61ce42564a2c106de09))
+
+
+### Documentation
+
+* correct the default log level in the README ([#156](https://github.com/judoscale/judoscale-python/issues/156)) ([77bc5bd](https://github.com/judoscale/judoscale-python/commit/77bc5bd47381039c3c812360ac26b13bdf47eefc))
+
 ## [1.17.0](https://github.com/judoscale/judoscale-python/compare/v1.16.0...v1.17.0) (2026-11-18)
 
 
