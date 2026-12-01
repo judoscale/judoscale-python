@@ -139,12 +139,6 @@ Optionally, you can override Judoscale's configuration by passing in extra confi
 app.add_middleware(FastAPIRequestQueueTimeMiddleware, extra_config={"LOG_LEVEL": "DEBUG"})
 ```
 
-Requests with a body over `MAX_REQUEST_SIZE_BYTES` (100_000 bytes, or 100 KB, by default) are left out of queue time. Set it to `None` to count every request:
-
-```py
-app.add_middleware(FastAPIRequestQueueTimeMiddleware, extra_config={"MAX_REQUEST_SIZE_BYTES": None})
-```
-
 ## Other ASGI frameworks
 
 Judoscale also provides middleware classes for Starlette and Quart. You can use them with
