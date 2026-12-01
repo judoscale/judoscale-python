@@ -41,6 +41,11 @@ Optionally, you can customize Judoscale in `settings.py`:
 JUDOSCALE = {
     # Log level defaults to ENV["JUDOSCALE_LOG_LEVEL"], then ENV["LOG_LEVEL"], then "WARN".
     "LOG_LEVEL": "DEBUG",
+    # Leave requests with a body over this many bytes out of queue time. Some
+    # web servers read the whole body before the app sees the request, so a
+    # slow upload shows up as queue time. Defaults to 100_000 (100 KB).
+    # Set to None to count every request.
+    "MAX_REQUEST_SIZE_BYTES": 100_000,
 }
 ```
 
@@ -87,6 +92,11 @@ Optionally, you can override Judoscale's own configuration via your application'
 JUDOSCALE = {
     # Log level defaults to ENV["JUDOSCALE_LOG_LEVEL"], then ENV["LOG_LEVEL"], then "WARN".
     "LOG_LEVEL": "DEBUG",
+    # Leave requests with a body over this many bytes out of queue time. Some
+    # web servers read the whole body before the app sees the request, so a
+    # slow upload shows up as queue time. Defaults to 100_000 (100 KB).
+    # Set to None to count every request.
+    "MAX_REQUEST_SIZE_BYTES": 100_000,
 }
 ```
 

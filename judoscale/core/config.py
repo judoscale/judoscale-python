@@ -6,7 +6,11 @@ from typing import Mapping
 from judoscale.core.logger import logger
 from judoscale.core.platform import Platform
 
-DEFAULTS = {"REPORT_INTERVAL_SECONDS": 10, "LOG_LEVEL": "WARN"}
+DEFAULTS = {
+    "LOG_LEVEL": "WARN",
+    "REPORT_INTERVAL_SECONDS": 10,
+    "MAX_REQUEST_SIZE_BYTES": 100_000,
+}
 
 
 class Config(UserDict):
@@ -48,6 +52,7 @@ class Config(UserDict):
                 self[k].update(v)
             else:
                 self[k] = v
+        self._coerce_max_request_size_bytes()
         self._prepare_logging()
 
     def merge(self, new_config: Mapping):
@@ -60,7 +65,28 @@ class Config(UserDict):
         return {
             "log_level": self["LOG_LEVEL"],
             "report_interval_seconds": self["REPORT_INTERVAL_SECONDS"],
+            "max_request_size_bytes": self["MAX_REQUEST_SIZE_BYTES"],
         }
+
+    def _coerce_max_request_size_bytes(self):
+        # Metric.for_web compares this to every request's size, so a value of
+        # the wrong type would fail every request.
+        value = self["MAX_REQUEST_SIZE_BYTES"]
+
+        if value is None or value is False:
+            # False turns the cutoff off, as in Ruby.
+            self["MAX_REQUEST_SIZE_BYTES"] = None
+        elif isinstance(value, int) and not isinstance(value, bool):
+            pass
+        elif isinstance(value, str) and value.strip().isdigit():
+            self["MAX_REQUEST_SIZE_BYTES"] = int(value)
+        else:
+            default = DEFAULTS["MAX_REQUEST_SIZE_BYTES"]
+            logger.warning(
+                f"Invalid MAX_REQUEST_SIZE_BYTES {value!r}, using {default}. "
+                "Set it to a number of bytes, or None to count every request."
+            )
+            self["MAX_REQUEST_SIZE_BYTES"] = default
 
     def _prepare_logging(self):
         log_level = logging.getLevelName(self["LOG_LEVEL"].upper())
