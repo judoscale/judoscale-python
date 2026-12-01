@@ -215,6 +215,20 @@ class TestConfig:
         config = Config(Unknown(""), {})
         assert config["MAX_REQUEST_SIZE_BYTES"] == 100_000
 
+    def test_update_coerces_max_request_size_bytes(self, caplog):
+        config = Config(Unknown(""), {})
+
+        config.update({"MAX_REQUEST_SIZE_BYTES": "5000"})
+        assert config["MAX_REQUEST_SIZE_BYTES"] == 5000
+
+        config.update({"MAX_REQUEST_SIZE_BYTES": False})
+        assert config["MAX_REQUEST_SIZE_BYTES"] is None
+
+        for invalid in ["lots", True, 1.5]:
+            config.update({"MAX_REQUEST_SIZE_BYTES": invalid})
+            assert config["MAX_REQUEST_SIZE_BYTES"] == 100_000
+        assert "Invalid MAX_REQUEST_SIZE_BYTES 'lots'" in caplog.text
+
     def test_update(self):
         fake_env = {
             "DYNO": "worker.1",
