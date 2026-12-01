@@ -69,7 +69,7 @@ class RQMetricsCollector(JobMetricsCollector):
             entries = self.redis.zrangebyscore(registry.key, f"({time.time()}", "+inf")
             pipeline = self.redis.pipeline()
             for entry in entries:
-                # RQ 2 stores `<job_id>:<execution_id>` entries, RQ 1 job IDs.
+                # RQ 2+ stores `<job_id>:<execution_id>` entries, RQ 1 job IDs.
                 job_id = entry.decode().split(":")[0]
                 pipeline.hget(Job.key_for(job_id), "started_at")
             # RQ 1 parses to a naive datetime, though the time is in UTC.
@@ -111,11 +111,10 @@ class RQMetricsCollector(JobMetricsCollector):
 
             if job := self.oldest_job(queue):
                 if job.enqueued_at is not None:
-                    # RQ stores `enqueued_at` as a naive datetime object, which
-                    # means it doesn't have any timezone information associated
-                    # with it.
-                    # But since the time is, in fact, in UTC, we can just replace
-                    # the timezone with UTC and then convert it to a timestamp.
+                    # `enqueued_at` is in UTC, but RQ before 2.2 returns it as a
+                    # naive datetime, so set the timezone to UTC before converting
+                    # it to a timestamp. RQ 2.2+ already returns it in UTC, so this
+                    # leaves it unchanged.
                     # https://github.com/rq/rq/blob/42ac7d4150951b5f5fba8be11573920c1e6f6e69/rq/queue.py#L1003
                     #
                     enqueued_at = job.enqueued_at.replace(

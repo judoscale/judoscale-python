@@ -349,6 +349,20 @@ files = [
 ]
 
 [[package]]
+name = "croniter"
+version = "7.0.0"
+description = "croniter provides iteration for datetime object with cron like format"
+optional = true
+python-versions = ">=3.9"
+files = [
+    {file = "croniter-7.0.0-py3-none-any.whl", hash = "sha256:92090bce3cef195a037a46b78430c4cdd6250e90671d9d7dcd9e486147daaca4"},
+    {file = "croniter-7.0.0.tar.gz", hash = "sha256:a0b2568303c774f6a4ea2d4ce2e72b1ee911029c7070d64a1befe05cdb107f5a"},
+]
+
+[package.dependencies]
+python-dateutil = "*"
+
+[[package]]
 name = "django"
 version = "4.2.24"
 description = "A high-level Python web framework that encourages rapid development and clean, pragmatic design."
@@ -865,18 +879,19 @@ use-chardet-on-py3 = ["chardet (>=3.0.2,<6)"]
 
 [[package]]
 name = "rq"
-version = "2.3.3"
+version = "3.0.1"
 description = "RQ is a simple, lightweight, library for creating background jobs, and processing them."
 optional = true
-python-versions = ">=3.8"
+python-versions = ">=3.10"
 files = [
-    {file = "rq-2.3.3-py3-none-any.whl", hash = "sha256:2202c4409c4c527ac4bee409867d6c02515dd110030499eb0de54c7374aee0ce"},
-    {file = "rq-2.3.3.tar.gz", hash = "sha256:20c41c977b6f27c852a41bd855893717402bae7b8d9607dca21fe9dd55453e22"},
+    {file = "rq-3.0.1-py3-none-any.whl", hash = "sha256:e56109f4354ab4ae035d20fe1c2c5769c60bf39873f426de509e82c01f64ef44"},
+    {file = "rq-3.0.1.tar.gz", hash = "sha256:2a030c133ccbe71908d04f1df10e97ac2a3d482d5e0f382a0c12deb30e5ba3ec"},
 ]
 
 [package.dependencies]
 click = ">=5"
-redis = ">=3.5,<6.0.0 || >6.0.0"
+croniter = "*"
+redis = ">=5.0.1"
 
 [[package]]
 name = "six"
@@ -1034,4 +1049,4 @@ rq = ["rq"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10"
-content-hash = "cd9a27288e1a14ff6d12c845b35ba85ac1254947f8bc99a8d24b32d1f8a95a17"
+content-hash = "77d0780dac9a1137e89885a6482818ddfec996bad4177f6436a552807a252fdc"

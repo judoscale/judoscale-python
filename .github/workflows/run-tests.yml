@@ -61,6 +61,10 @@ jobs:
       - name: Test with pytest
         run: poetry run pytest
 
+      # The lock file has RQ 3; also run the tests against RQ 2.
+      - name: Test with pytest (RQ 2)
+        run: poetry run pip install "rq>=2,<3" && poetry run pytest
+
       - name: Test django sample app
         run: cd ./sample-apps/django_sample && poetry install --all-extras --no-interaction && bin/test
 
