@@ -178,6 +178,13 @@ class TestConfig:
         assert config["LOG_LEVEL"] == "WARN"
         assert config["API_BASE_URL"] == "https://api.example.com"
 
+    @pytest.mark.parametrize("log_level", ["trace", "verbose", ""])
+    def test_unknown_log_level(self, log_level, caplog):
+        config = Config.initialize({"DYNO": "web.1", "LOG_LEVEL": log_level})
+
+        assert config["LOG_LEVEL"] == "WARN"
+        assert f"Unknown LOG_LEVEL {log_level!r}, using WARN." in caplog.text
+
     def test_is_enabled(self):
         config = Config(Unknown(""), {})
         assert not config.is_enabled
