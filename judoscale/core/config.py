@@ -89,7 +89,13 @@ class Config(UserDict):
             self["MAX_REQUEST_SIZE_BYTES"] = default
 
     def _prepare_logging(self):
-        log_level = logging.getLevelName(self["LOG_LEVEL"].upper())
+        value = self["LOG_LEVEL"]
+        log_level = logging.getLevelName(value.upper())
+        if not isinstance(log_level, int):
+            # LOG_LEVEL is often set for the app itself, with a level that
+            # Python's logging doesn't know, such as "trace".
+            self["LOG_LEVEL"] = DEFAULTS["LOG_LEVEL"]
+            log_level = logging.getLevelName(self["LOG_LEVEL"])
         logger.setLevel(log_level)
 
         if not logger.handlers:
@@ -97,6 +103,9 @@ class Config(UserDict):
             fmt = "%(levelname)s - [%(name)s] %(message)s"
             stdout_handler.setFormatter(logging.Formatter(fmt))
             logger.addHandler(stdout_handler)
+
+        if self["LOG_LEVEL"] != value:
+            logger.warning(f"Unknown LOG_LEVEL {value!r}, using {self['LOG_LEVEL']}.")
 
 
 config = Config.initialize()
