@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.1](https://github.com/judoscale/judoscale-python/compare/v1.18.0...v1.18.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* don't crash on an unknown LOG_LEVEL ([#159](https://github.com/judoscale/judoscale-python/issues/159)) ([7a3a361](https://github.com/judoscale/judoscale-python/commit/7a3a361399a606fb78f8980c28863ed4ed4418e1))
+
 ## [1.18.0](https://github.com/judoscale/judoscale-python/compare/v1.17.0...v1.18.0) (2026-12-01)
 
 
