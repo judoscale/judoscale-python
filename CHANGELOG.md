@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.3](https://github.com/judoscale/judoscale-python/compare/v1.18.2...v1.18.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* report 0 queue time for empty queues ([#164](https://github.com/judoscale/judoscale-python/issues/164)) ([c21038b](https://github.com/judoscale/judoscale-python/commit/c21038b8f812590a4783824f28a1d4e907f01563))
+
 ## [1.18.2](https://github.com/judoscale/judoscale-python/compare/v1.18.1...v1.18.2) (2026-12-21)
 
 

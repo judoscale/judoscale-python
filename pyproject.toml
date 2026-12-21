@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "judoscale"
-version = "1.18.2"
+version = "1.18.3"
 description = "Official Python package for the Judoscale autoscaler"
 authors = [
     "Adam McCrea <adam@adamlogic.com>",
