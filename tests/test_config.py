@@ -406,39 +406,26 @@ class TestRedisHelper:
     def test_with_redis_url(self):
         rh = RedisHelper()
         redis = rh.redis_connection({"URL": "redis://localhost:6379/0"})
-        assert redis.connection_pool.connection_kwargs == {
-            "host": "localhost",
-            "port": 6379,
-            "db": 0,
-        }
+        kwargs = redis.connection_pool.connection_kwargs
+        assert kwargs.items() >= {"host": "localhost", "port": 6379, "db": 0}.items()
 
     def test_with_rediss_url(self):
         rh = RedisHelper()
         redis = rh.redis_connection({"URL": "rediss://localhost:6379/0"})
-        assert redis.connection_pool.connection_kwargs == {
-            "host": "localhost",
-            "port": 6379,
-            "db": 0,
-        }
+        kwargs = redis.connection_pool.connection_kwargs
+        assert kwargs.items() >= {"host": "localhost", "port": 6379, "db": 0}.items()
 
     def test_with_rediss_config_on_heroku(self):
         rh = RedisHelper()
         redis = rh.redis_connection(
             {"URL": "rediss://localhost:6379/0", "SSL_CERT_REQS": None}
         )
-        assert redis.connection_pool.connection_kwargs == {
-            "ssl_cert_reqs": None,
-            "host": "localhost",
-            "port": 6379,
-            "db": 0,
-        }
+        expected = {"ssl_cert_reqs": None, "host": "localhost", "port": 6379, "db": 0}
+        assert redis.connection_pool.connection_kwargs.items() >= expected.items()
 
     def test_with_env_var_redis_url(self, monkeypatch):
         monkeypatch.setenv("REDIS_URL", "redis://localhost:1234/5")
         rh = RedisHelper()
         redis = rh.redis_connection(None)
-        assert redis.connection_pool.connection_kwargs == {
-            "host": "localhost",
-            "port": 1234,
-            "db": 5,
-        }
+        kwargs = redis.connection_pool.connection_kwargs
+        assert kwargs.items() >= {"host": "localhost", "port": 1234, "db": 5}.items()

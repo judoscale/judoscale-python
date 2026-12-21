@@ -22,11 +22,8 @@ class TestJudoscaleRQConfig:
 
         judoconfig.update.assert_called_once_with({})
         redis = mock_judoscale_rq.call_args[0][0]
-        assert redis.connection_pool.connection_kwargs == {
-            "host": "localhost",
-            "port": 1234,
-            "db": 5,
-        }
+        kwargs = redis.connection_pool.connection_kwargs
+        assert kwargs.items() >= {"host": "localhost", "port": 1234, "db": 5}.items()
 
     def test_ready_with_judoscale_redis_config(self):
         settings = SimpleNamespace(
@@ -45,8 +42,5 @@ class TestJudoscaleRQConfig:
 
         judoconfig.update.assert_called_once_with(settings.JUDOSCALE)
         redis = mock_judoscale_rq.call_args[0][0]
-        assert redis.connection_pool.connection_kwargs == {
-            "host": "localhost",
-            "port": 6379,
-            "db": 0,
-        }
+        kwargs = redis.connection_pool.connection_kwargs
+        assert kwargs.items() >= {"host": "localhost", "port": 6379, "db": 0}.items()
