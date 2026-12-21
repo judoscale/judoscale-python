@@ -159,8 +159,7 @@ class TestReporter:
         assert celery_entry["runtime_version"] == "5.6.3"
 
         assert report["metadata"] == {
-            "booted_at": None,
-            "celery-broker": {"connected_clients": 31, "maxclients": 40},
+            "celery-broker": {"connected_clients": 31, "maxclients": 40}
         }
 
     def test_build_report_omits_empty_collector_report_metadata(self, reporter):
@@ -180,7 +179,7 @@ class TestReporter:
             "runtime_version": "5.6.3",
             "adapter_version": celery_entry["adapter_version"],
         }
-        assert report["metadata"] == {"booted_at": None}
+        assert report["metadata"] == {}
 
     def test_all_metrics_continues_when_one_collector_raises(self, reporter, caplog):
         caplog.set_level(logging.ERROR, logger="judoscale")

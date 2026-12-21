@@ -171,10 +171,12 @@ class Reporter:
 
     def _collect_report_metadata(self) -> dict:
         """Merge `report_metadata` from all collectors into a flat dict."""
-        metadata = {"booted_at": self.booted_at}
+        metadata = {}
         for collector in self.collectors:
             extra = getattr(collector, "report_metadata", None) or {}
             metadata.update(extra)
+        if self.booted_at is not None:
+            metadata["booted_at"] = self.booted_at
         return metadata
 
 
