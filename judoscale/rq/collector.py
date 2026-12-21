@@ -128,7 +128,7 @@ class RQMetricsCollector(JobMetricsCollector):
                     )
             else:
                 metrics.append(
-                    Metric.for_queue(queue_name=queue.name, oldest_job_ts=time.time())
+                    Metric.for_queue(queue_name=queue.name, oldest_job_ts=None)
                 )
 
             if (depth := self._queue_depth(queue)) is not None:

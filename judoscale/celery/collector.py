@@ -286,9 +286,7 @@ class CeleryMetricsCollector(JobMetricsCollector):
                         f"task ID {task_id} in queue {queue}."
                     )
             else:
-                metrics.append(
-                    Metric.for_queue(queue_name=queue, oldest_job_ts=time.time())
-                )
+                metrics.append(Metric.for_queue(queue_name=queue, oldest_job_ts=None))
 
             if (depth := self._redis_list_length(queue)) is not None:
                 metrics.append(Metric.for_queue_depth(queue_name=queue, depth=depth))

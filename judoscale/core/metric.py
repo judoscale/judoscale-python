@@ -147,18 +147,24 @@ class Metric:
         return Metric(measurement="up", value=utilization_pct, timestamp=time.time())
 
     @classmethod
-    def for_queue(cls, queue_name: str, oldest_job_ts: float) -> "Metric":
+    def for_queue(cls, queue_name: str, oldest_job_ts: Optional[float]) -> "Metric":
         """
         Calculate how long the oldest job in a queue has been waiting to be
-        handled, log and return a Metric instance.
+        handled, log and return a Metric instance. The value is 0 when the
+        queue is empty.
 
         queue_name:
             The name of the queue.
 
         oldest_job_ts:
-            The Unix timestamp of the oldest job in the queue.
+            The Unix timestamp of the oldest job in the queue, or None.
         """
-        metric = Metric.new(start_ms=int(oldest_job_ts * 1000), queue_name=queue_name)
+        if oldest_job_ts is None:
+            metric = cls(queue_name=queue_name, value=0, timestamp=time.time())
+        else:
+            metric = Metric.new(
+                start_ms=int(oldest_job_ts * 1000), queue_name=queue_name
+            )
         logger.debug(f"queue_name={queue_name}, queue_time={metric.value}ms")
         return metric
 
