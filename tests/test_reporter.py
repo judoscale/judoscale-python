@@ -34,6 +34,7 @@ class TestReporter:
         dt = datetime.fromisoformat("2012-12-12T12:12:00+00:00")
         metric = Metric(measurement="test", timestamp=dt.timestamp(), value=123)
 
+        reporter.booted_at = 1766340000
         report = reporter._build_report([metric])
 
         assert sorted(list(report.keys())) == sorted(
@@ -41,7 +42,7 @@ class TestReporter:
         )
         assert len(report["metrics"]) == 1
         assert report["metrics"][0] == (1355314320, 123, "test", None)
-        assert report["metadata"] == {}
+        assert report["metadata"] == {"booted_at": 1766340000}
 
     def test_no_explicit_adapter(self, reporter):
         assert len(reporter.adapters) == 1
@@ -97,8 +98,10 @@ class TestReporter:
 
     def test_start(self, reporter):
         assert reporter.config.is_enabled
+        before = int(time.time())
         reporter.start()
         assert reporter.is_running
+        assert before <= reporter.booted_at <= int(time.time())
 
     def test_start_in_ephemeral_instance(self, reporter_in_ephemeral_instance, caplog):
         caplog.set_level(logging.INFO, logger="judoscale")

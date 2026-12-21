@@ -22,6 +22,7 @@ class Reporter:
     def __init__(self, config: Config):
         self.config = config
         self._thread = None
+        self.booted_at = None
         self._running = False
         self._lock = threading.Lock()
         self._stopevent = threading.Event()
@@ -57,6 +58,7 @@ class Reporter:
             return
 
         logger.info(f"Starting reporter for process {self.pid}")
+        self.booted_at = int(time.time())
         self._thread = threading.Thread(target=self._run_loop, daemon=True)
         self._thread.start()
 
@@ -173,6 +175,8 @@ class Reporter:
         for collector in self.collectors:
             extra = getattr(collector, "report_metadata", None) or {}
             metadata.update(extra)
+        if self.booted_at is not None:
+            metadata["booted_at"] = self.booted_at
         return metadata
 
 
