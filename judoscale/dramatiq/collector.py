@@ -1,5 +1,4 @@
 import json
-import time
 from typing import List, Optional
 
 from dramatiq.brokers.redis import RedisBroker
@@ -76,8 +75,6 @@ class DramatiqMetricsCollector(JobMetricsCollector):
                     Metric.for_queue(queue_name=queue, oldest_job_ts=timestamp)
                 )
             else:
-                metrics.append(
-                    Metric.for_queue(queue_name=queue, oldest_job_ts=time.time())
-                )
+                metrics.append(Metric.for_queue(queue_name=queue, oldest_job_ts=None))
 
         return metrics

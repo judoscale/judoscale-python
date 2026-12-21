@@ -590,7 +590,18 @@ class TestCeleryMetricsCollector:
     def test_collect_with_busy_jobs_and_user_defined_queues(
         self, worker_1, celery, monkeypatch
     ):
-        now = time.time()
+        # Freeze the clock so queue times don't depend on how long the test
+        # takes to run (e.g. a garbage-collection pause). A whole second keeps
+        # the millisecond math exact.
+        now = float(int(time.time()))
+        monkeypatch.setattr(time, "time", lambda: now)
+
+        class FrozenDatetime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.fromtimestamp(now, tz)
+
+        monkeypatch.setattr("judoscale.core.metric.datetime", FrozenDatetime)
 
         inspect = Mock()
         inspect.active.return_value = {
@@ -628,7 +639,7 @@ class TestCeleryMetricsCollector:
             ("foo", "busy"): 1,
             ("foo", "bt"): 0,
             ("foo", "qd"): 1,
-            ("foo", "qt"): approx(60000, abs=100),
+            ("foo", "qt"): 60000,
         }
 
     def test_collect_queue_depth_read_fails(self, worker_1, celery, caplog):
