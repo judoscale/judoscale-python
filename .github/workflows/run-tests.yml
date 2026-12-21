@@ -65,6 +65,10 @@ jobs:
       - name: Test with pytest (RQ 2)
         run: poetry run pip install "rq>=2,<3" && poetry run pytest
 
+      # The lock file has redis-py 5; also run the tests against redis-py 8.
+      - name: Test with pytest (redis-py 8)
+        run: poetry run pip install "redis>=8,<9" && poetry run pytest
+
       - name: Test django sample app
         run: cd ./sample-apps/django_sample && poetry install --all-extras --no-interaction && bin/test
 

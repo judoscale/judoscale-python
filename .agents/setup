@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Orb setup: mirrors .github/workflows/run-tests.yml (Poetry 1.8.4, in-project
+# .venv, `poetry install --all-extras`). The tests need no Redis server; they
+# need the locked redis-py (5.x), since newer versions add connection kwargs
+# that the tests' exact-match assertions reject.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo_root="$PWD"
+
+step() { echo "==> $1"; SECONDS=0; }
+done_step() { echo "    done in ${SECONDS}s"; }
+
+poetry_version=1.8.4
+python_version="$(awk '$1 == "python" { print $2 }' .tool-versions)"
+
+step "Poetry $poetry_version"
+if ! command -v poetry >/dev/null || ! poetry --version | grep -q " $poetry_version)"; then
+  uv tool install --force "poetry==$poetry_version"
+fi
+export PATH="$HOME/.local/bin:$PATH"
+done_step
+
+step "Python $python_version"
+uv python install "$python_version"
+python_bin="$(uv python find "$python_version")"
+done_step
+
+step "Dependencies (poetry install --all-extras)"
+export POETRY_VIRTUALENVS_IN_PROJECT=true
+if [ ! -x .venv/bin/python ] || [ "$(.venv/bin/python -c 'import platform; print(platform.python_version())')" != "$python_version" ]; then
+  rm -rf .venv
+  poetry env use "$python_bin"
+fi
+poetry install --all-extras --no-interaction
+done_step
+
+# Put the project venv on PATH so `pytest tests` works without `poetry run`.
+path_line="export PATH=\"$repo_root/.venv/bin:\$PATH\""
+if ! grep -Fqx "$path_line" "$HOME/.bash_profile" 2>/dev/null; then
+  echo "$path_line" >> "$HOME/.bash_profile"
+fi
