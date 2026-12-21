@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.2](https://github.com/judoscale/judoscale-python/compare/v1.18.1...v1.18.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* include booted_at metadata with every report ([#161](https://github.com/judoscale/judoscale-python/issues/161)) ([aaba283](https://github.com/judoscale/judoscale-python/commit/aaba2831aeee8ae995345d5b0ef278d853cac802))
+
 ## [1.18.1](https://github.com/judoscale/judoscale-python/compare/v1.18.0...v1.18.1) (2026-12-19)
 
 
