@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import redis.exceptions
 import rq.utils as rq_utils
-from pytest import approx, fixture, raises
+from pytest import approx, fixture, mark, raises
 from rq.job import Job
 
 from judoscale.celery.collector import CeleryMetricsCollector
@@ -667,6 +667,7 @@ class TestDramatiqMetricsCollector:
         redis = Mock()
         broker = Mock(spec=RedisBroker)
         broker.client = redis
+        broker.namespace = "dramatiq"
         return broker
 
     def test_adapter_config(self, render_worker, dramatiq_broker):
@@ -763,6 +764,35 @@ class TestDramatiqMetricsCollector:
         assert metrics[1].measurement == "qt"
         assert metrics[1].queue_name == "foo"
         assert metrics[1].value == approx(60000, abs=100)
+
+    @mark.parametrize("namespace", ["dramatiq", "custom"])
+    def test_collect_oldest_message(self, worker_1, dramatiq_broker, namespace):
+        now = time.time()
+        # Dramatiq appends new messages to the end of the list
+        lists = {f"{namespace}:foo": [b"oldest", b"newer", b"newest"]}
+        hashes = {
+            f"{namespace}:foo.msgs": {
+                message_id: json.dumps(
+                    {"message_timestamp": int((now - age) * 1000)}
+                ).encode()
+                for message_id, age in {"oldest": 60, "newer": 30, "newest": 1}.items()
+            }
+        }
+        dramatiq_broker.namespace = namespace
+        dramatiq_broker.get_declared_queues.return_value = {"foo"}
+        dramatiq_broker.client.lindex.side_effect = lambda key, index: (
+            lists[key][index] if key in lists else None
+        )
+        dramatiq_broker.client.hget.side_effect = lambda key, field: (
+            hashes.get(key, {}).get(field)
+        )
+
+        collector = DramatiqMetricsCollector(worker_1, dramatiq_broker)
+        metrics = collector.collect()
+
+        assert len(metrics) == 1
+        assert metrics[0].queue_name == "foo"
+        assert metrics[0].value == approx(60000, abs=1000)
 
     def test_collect_missing_message_timestamp(self, worker_1, dramatiq_broker):
         dramatiq_broker.get_declared_queues.return_value = {"foo"}
