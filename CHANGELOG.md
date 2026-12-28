@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.18.3](https://github.com/judoscale/judoscale-python/compare/v1.18.2...v1.18.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* detect redundant instances of any process name ([#167](https://github.com/judoscale/judoscale-python/issues/167)) ([703f3c7](https://github.com/judoscale/judoscale-python/commit/703f3c7791aec40050ac526725dd3604ce2042ac))
+* measure Dramatiq queue time from the oldest message ([#166](https://github.com/judoscale/judoscale-python/issues/166)) ([44249d8](https://github.com/judoscale/judoscale-python/commit/44249d8a6e650b11884bea080a8a5bcea3aed6c7))
+* read Dramatiq queues from the broker's configured namespace ([44249d8](https://github.com/judoscale/judoscale-python/commit/44249d8a6e650b11884bea080a8a5bcea3aed6c7))
+* report 0 queue time for empty queues ([#164](https://github.com/judoscale/judoscale-python/issues/164)) ([c21038b](https://github.com/judoscale/judoscale-python/commit/c21038b8f812590a4783824f28a1d4e907f01563))
+
 ## [1.18.2](https://github.com/judoscale/judoscale-python/compare/v1.18.1...v1.18.2) (2026-12-21)
 
 
