@@ -42,15 +42,15 @@ class DramatiqMetricsCollector(JobMetricsCollector):
         """
         Get the message_timestamp of the oldest message in the queue.
 
-        Dramatiq stores message IDs in a list at `dramatiq:{queue}` and
-        message data in a hash at `dramatiq:{queue}.msgs`. The oldest
-        message ID is at the end of the list (RPUSH on enqueue, LPOP on
+        Dramatiq stores message IDs in a list at `{namespace}:{queue}` and
+        message data in a hash at `{namespace}:{queue}.msgs`. The oldest
+        message ID is at the start of the list (RPUSH on enqueue, LPOP on
         dequeue).
         """
         try:
-            queue_key = f"dramatiq:{queue}"
-            msgs_key = f"dramatiq:{queue}.msgs"
-            if message_id := self.redis.lindex(queue_key, -1):
+            queue_key = f"{self.broker.namespace}:{queue}"
+            msgs_key = f"{queue_key}.msgs"
+            if message_id := self.redis.lindex(queue_key, 0):
                 if isinstance(message_id, bytes):
                     message_id = message_id.decode()
                 if payload := self.redis.hget(msgs_key, message_id):
