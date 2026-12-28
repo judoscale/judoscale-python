@@ -741,14 +741,8 @@ class TestDramatiqMetricsCollector:
         assert "Unable to get message from queue: foo" in caplog.messages
 
     def test_collect(self, worker_1, dramatiq_broker):
-        now = time.time()
-        dramatiq_broker.get_declared_queues.return_value = {"foo", "bar"}
-        # lindex returns a message ID from the queue list
-        dramatiq_broker.client.lindex.return_value = b"abc123"
-        # hget returns the message data from the .msgs hash
-        dramatiq_broker.client.hget.return_value = bytes(
-            json.dumps({"message_timestamp": int((now - 60) * 1000)}),
-            "utf-8",
+        self._stub_queues(
+            dramatiq_broker, {"dramatiq:foo": {"abc": 60}, "dramatiq:bar": {"def": 30}}
         )
 
         collector = DramatiqMetricsCollector(worker_1, dramatiq_broker)
@@ -759,26 +753,14 @@ class TestDramatiqMetricsCollector:
 
         assert metrics[0].measurement == "qt"
         assert metrics[0].queue_name == "bar"
-        assert metrics[0].value == approx(60000, abs=100)
+        assert metrics[0].value == approx(30000, abs=100)
 
         assert metrics[1].measurement == "qt"
         assert metrics[1].queue_name == "foo"
         assert metrics[1].value == approx(60000, abs=100)
 
-    def stub_queues(self, broker, queues):
-        # Maps each queue key to its message IDs, oldest first, and their ages in
-        # seconds. Dramatiq appends new messages to the end of the list.
-        now = time.time()
-        broker.get_declared_queues.return_value = {"foo"}
-        broker.client.lindex.side_effect = lambda key, index: (
-            list(queues[key])[index].encode() if key in queues else None
-        )
-        broker.client.hget.side_effect = lambda key, message_id: json.dumps(
-            {"message_timestamp": int((now - queues[key[:-5]][message_id]) * 1000)}
-        ).encode()
-
     def test_collect_oldest_message(self, worker_1, dramatiq_broker):
-        self.stub_queues(
+        self._stub_queues(
             dramatiq_broker, {"dramatiq:foo": {"oldest": 60, "newer": 30, "newest": 1}}
         )
 
@@ -790,7 +772,7 @@ class TestDramatiqMetricsCollector:
 
     def test_collect_from_broker_namespace(self, worker_1, dramatiq_broker):
         dramatiq_broker.namespace = "custom"
-        self.stub_queues(
+        self._stub_queues(
             dramatiq_broker, {"custom:foo": {"abc": 60}, "dramatiq:foo": {"def": 30}}
         )
 
@@ -813,6 +795,24 @@ class TestDramatiqMetricsCollector:
         assert len(metrics) == 1
         assert metrics[0].value == approx(0, abs=1)
         assert metrics[0].queue_name == "foo"
+
+    def _stub_queues(self, broker, queues):
+        # Maps each queue key to its message IDs, oldest first, and their ages in
+        # seconds. Dramatiq appends new messages to the end of the list.
+        now = time.time()
+        broker.get_declared_queues.return_value = {
+            key.split(":", 1)[1] for key in queues
+        }
+
+        def hget(key, message_id):
+            age = queues[key.removesuffix(".msgs")][message_id]
+            timestamp = int((now - age) * 1000)
+            return json.dumps({"message_timestamp": timestamp}).encode()
+
+        broker.client.lindex.side_effect = lambda key, index: (
+            list(queues[key])[index].encode() if key in queues else None
+        )
+        broker.client.hget.side_effect = hget
 
 
 class TestRQMetricsCollector:
