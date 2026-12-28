@@ -66,9 +66,9 @@ class Platform:
 
 
 class Heroku(Platform):
-    # Heroku dynos are named "web.2". We collect metrics from a single container
-    # per process type, so any instance beyond the first is redundant — it would
-    # only duplicate the metrics the first instance already reports.
+    # Heroku dynos are named "web.2" or "worker_5s.2". We collect metrics from a single
+    # container per process type, so any instance beyond the first is redundant — it
+    # would only duplicate the metrics the first instance already reports.
     _ORDINAL = re.compile(r"[\w-]+\.(\d+)")
 
     @property
