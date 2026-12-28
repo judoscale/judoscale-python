@@ -339,6 +339,13 @@ class TestPlatform:
         assert not Scalingo("tcp-1").is_redundant_instance
         assert Scalingo("web-2").is_redundant_instance
         assert Scalingo("tcp-2").is_redundant_instance
+        # Process names can also have digits, dashes and capital letters.
+        assert not Heroku("worker_5s.1").is_redundant_instance
+        assert Heroku("worker_5s.2").is_redundant_instance
+        assert Heroku("Worker-high.2").is_redundant_instance
+        assert not Scalingo("worker5-1").is_redundant_instance
+        assert Scalingo("worker5-2").is_redundant_instance
+        assert Scalingo("worker-high-2").is_redundant_instance
         # No 3-digit cap — formations with 1000+ instances are still redundant.
         assert Heroku("web.1000").is_redundant_instance
         assert Scalingo("worker-1024").is_redundant_instance
