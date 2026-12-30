@@ -42,7 +42,7 @@ class RequestQueueTimeMiddleware:
         with self.track_utilization():
             for header, value in scope["headers"]:
                 if header.lower() == b"x-request-start":
-                    request_start = value.decode()
+                    request_start = value.decode("latin-1")
                     if metric := Metric.for_web(request_start):
                         self.collector.add(metric)
                     break

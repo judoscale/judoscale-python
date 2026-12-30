@@ -1,5 +1,6 @@
 import time
 
+import pytest
 from pytest import approx
 
 from judoscale.core.config import Config
@@ -44,6 +45,10 @@ class TestMetricsForWeb:
 
     def test_garbage_value(self):
         assert Metric.for_web("t=abc") is None
+
+    @pytest.mark.parametrize("header_value", ["1e999", "t=1e999", "9" * 400])
+    def test_too_large(self, header_value):
+        assert Metric.for_web(header_value) is None
 
     def test_request_over_max_size(self):
         request_start = str(round(time.time() * 1000))
