@@ -113,11 +113,11 @@ class Metric:
             return None
 
         try:
-            ambiguous_timestamp = float(header_value)
-        except ValueError:
+            start_ms = convert_ambiguous_timestamp_to_ms(float(header_value))
+        except (ValueError, OverflowError):
+            # Not a number, or one that's too large, which float() reads as inf.
             return None
 
-        start_ms = convert_ambiguous_timestamp_to_ms(ambiguous_timestamp)
         logger.debug(f"START X {start_ms}")
         metric = Metric.new(start_ms=start_ms)
         logger.debug(f"queue_time={metric.value}ms")
